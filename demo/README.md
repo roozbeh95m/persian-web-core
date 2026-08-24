@@ -66,21 +66,24 @@ npm run demo:preview
 
 The docs use **hash routing**, so GitHub Pages only needs a correct `base` path and static files under `demo/dist`.
 
+Do **not** set Pages to **Deploy from a branch → `main` / `docs`**. That folder is Markdown API notes and has no `index.html`, which produces GitHub’s default “404 File not found” page at the site root.
+
 ### One-time GitHub settings
 
 1. Repo → **Settings** → **Pages**
-2. **Source:** GitHub Actions
+2. **Source:** GitHub Actions  
+   (Alternative: **Deploy from a branch** → `gh-pages` / `/`. Do not use `main` / `docs`.)
 3. Ensure the repo name is `persian-web-core` (base path `/persian-web-core/`).  
    If the repo name differs, change `DEMO_BASE` in `package.json` script `demo:build:pages` and in `demo/public/sitemap.txt` / `robots.txt`.
 
-### Option A — Manual workflow (prepared in-repo)
+### Option A — Workflow (in-repo)
 
-1. Open **Actions** → **Deploy docs**
-2. Click **Run workflow**
-3. After it finishes, the site is at:  
-   `https://<user>.github.io/persian-web-core/`
+Pushes to `main` that touch the demo automatically run **Actions → Deploy docs**. You can also trigger it with **Run workflow**.
 
-Workflow file: `.github/workflows/deploy-docs.yml` (manual `workflow_dispatch` only — it does not publish on every push).
+After it finishes, the site is at:  
+`https://<user>.github.io/persian-web-core/`
+
+Workflow file: `.github/workflows/deploy-docs.yml`.
 
 ### Option B — Build locally and upload
 

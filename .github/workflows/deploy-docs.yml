@@ -1,12 +1,24 @@
-# Deploy docs site to GitHub Pages (manual).
-# Does not run on push — trigger from Actions → Deploy docs → Run workflow.
+# Deploy the demo SPA to GitHub Pages.
+#
+# Requires Settings → Pages → Source: GitHub Actions.
+# (If Source is "Deploy from a branch" on main /docs, GitHub publishes the
+# markdown docs folder — which has no index.html — and the site 404s.)
 name: Deploy docs
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'demo/**'
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/deploy-docs.yml'
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -42,6 +54,13 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: demo/dist
+
+      - name: Publish gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: demo/dist
+          force_orphan: true
 
   deploy:
     needs: build

@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,13 +26,18 @@ const subpaths = [
   'direction',
 ] as const;
 
-/** Copy index.html → 404.html so GitHub Pages serves the SPA for unknown paths. */
+/**
+ * GitHub Pages extras for a static SPA:
+ * - 404.html copies index.html so unknown paths still boot the app
+ * - .nojekyll stops Jekyll from skipping files that start with `_`
+ */
 function githubPagesSpaFallback(): Plugin {
   return {
     name: 'github-pages-spa-fallback',
     closeBundle() {
-      const indexHtml = path.join(demoRoot, 'dist/index.html');
-      copyFileSync(indexHtml, path.join(demoRoot, 'dist/404.html'));
+      const dist = path.join(demoRoot, 'dist');
+      copyFileSync(path.join(dist, 'index.html'), path.join(dist, '404.html'));
+      writeFileSync(path.join(dist, '.nojekyll'), '');
     },
   };
 }
