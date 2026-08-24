@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { InPageLink } from '../InPageLink';
+
 type DocPageProps = {
   title: string;
   titleFa?: string;
@@ -15,9 +17,12 @@ export function DocPage({ title, titleFa, lead, children, toc }: DocPageProps) {
         <h1>
           {title}
           {titleFa ? (
-            <span className="page-hero__en" lang="fa" dir="rtl">
-              {titleFa}
-            </span>
+            <>
+              <span className="visually-hidden"> — </span>
+              <span className="page-hero__en" lang="fa" dir="rtl">
+                {titleFa}
+              </span>
+            </>
           ) : null}
         </h1>
         <p className="doc-page__lead">{lead}</p>
@@ -29,7 +34,7 @@ export function DocPage({ title, titleFa, lead, children, toc }: DocPageProps) {
           <ol>
             {toc.map((item) => (
               <li key={item.id}>
-                <a href={`#${item.id}`}>{item.label}</a>
+                <InPageLink sectionId={item.id}>{item.label}</InPageLink>
               </li>
             ))}
           </ol>

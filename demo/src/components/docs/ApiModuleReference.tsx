@@ -1,4 +1,5 @@
 import { CodeBlock } from '../CodeBlock';
+import { InPageLink } from '../InPageLink';
 import { formatExampleSnippet } from '../../docs/format-result';
 import type { ApiModuleDoc, ApiSymbol } from '../../docs/types';
 
@@ -126,9 +127,9 @@ export function ApiModuleReference({ module }: ApiModuleReferenceProps) {
         <ol>
           {module.symbols.map((symbol) => (
             <li key={symbol.name}>
-              <a href={`#${symbol.name}`}>
+              <InPageLink sectionId={symbol.name}>
                 <code dir="ltr">{symbol.name}</code>
-              </a>
+              </InPageLink>
             </li>
           ))}
         </ol>

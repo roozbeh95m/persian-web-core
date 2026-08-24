@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { findApiModule } from '../docs/api-catalog';
 import { ApiModuleReference } from './docs/ApiModuleReference';
 import { CodeBlock } from './CodeBlock';
+import { InPageLink } from './InPageLink';
 
 type PlaygroundLayoutProps = {
   title: string;
@@ -36,6 +37,7 @@ export function PlaygroundLayout({
         <p className="eyebrow">API Reference</p>
         <h1>
           {title}
+          <span className="visually-hidden"> — </span>
           <span className="page-hero__en" lang="fa" dir="rtl">
             {titleFa}
           </span>
@@ -45,8 +47,8 @@ export function PlaygroundLayout({
           {importPath}
         </p>
         <nav className="page-tabs" aria-label="Page sections">
-          <a href="#playground">Playground</a>
-          <a href="#reference">Reference</a>
+          <InPageLink sectionId="playground">Playground</InPageLink>
+          <InPageLink sectionId="reference">Reference</InPageLink>
         </nav>
       </header>
 

@@ -113,9 +113,53 @@ export function normalizePath(raw: string): string {
   return path.startsWith('/') ? path : `/${path}`;
 }
 
+export type HashLocation = {
+  /** Route path, e.g. `/digits`. */
+  path: string;
+  /** Optional in-page section id from `?section=`. */
+  section?: string;
+};
+
+/**
+ * Parse the location hash used by this SPA.
+ *
+ * Routes: `#/digits`
+ * In-page sections (must not collide with routes): `#/digits?section=playground`
+ */
+export function parseHash(hash: string): HashLocation {
+  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (!raw) {
+    return { path: '/' };
+  }
+
+  const queryIndex = raw.indexOf('?');
+  const pathPart = queryIndex === -1 ? raw : raw.slice(0, queryIndex);
+  const queryPart = queryIndex === -1 ? '' : raw.slice(queryIndex + 1);
+  const path = normalizePath(pathPart || '/');
+
+  if (!queryPart) {
+    return { path };
+  }
+
+  const section = new URLSearchParams(queryPart).get('section')?.trim();
+  return section ? { path, section } : { path };
+}
+
 export function pathFromHash(hash: string): string {
-  const value = hash.startsWith('#') ? hash.slice(1) : hash;
-  return normalizePath(value || '/');
+  return parseHash(hash).path;
+}
+
+export function sectionFromHash(hash: string): string | undefined {
+  return parseHash(hash).section;
+}
+
+/** Build a hash URL for a route, optionally targeting an in-page section. */
+export function hashFor(path: string, section?: string): string {
+  const normalized = normalizePath(path);
+  if (!section) {
+    return `#${normalized}`;
+  }
+  return `#${normalized}?section=${encodeURIComponent(section)}`;
 }
 
 export function findRoute(path: string): DemoRoute | undefined {

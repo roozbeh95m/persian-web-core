@@ -53,6 +53,13 @@ export function CodeBlock({ code, label = 'example' }: CodeBlockProps) {
           type="button"
           className={`copy-button${status === 'copied' ? ' is-copied' : ''}${status === 'failed' ? ' is-failed' : ''}`}
           aria-describedby={labelId}
+          aria-label={
+            status === 'copied'
+              ? 'Copied to clipboard'
+              : status === 'failed'
+                ? 'Copy failed'
+                : `Copy ${label}`
+          }
           onClick={() => {
             void copyText(code).then((ok) => {
               setStatus(ok ? 'copied' : 'failed');

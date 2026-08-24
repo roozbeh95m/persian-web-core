@@ -51,7 +51,16 @@ export function Shell({
 
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#main-content">
+      <a
+        className="skip-link"
+        href={`#${activePath}`}
+        onClick={(event) => {
+          event.preventDefault();
+          const main = document.getElementById('main-content');
+          main?.focus({ preventScroll: false });
+          main?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      >
         Skip to content
       </a>
 

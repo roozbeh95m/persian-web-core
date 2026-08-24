@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 
+import { scrollToSection } from './components/InPageLink';
 import { Shell } from './components/Shell';
 import { GUIDE_PATHS, HOME_PATH } from './docs/nav';
-import { findRoute, pathFromHash } from './examples/routes';
+import { findRoute, parseHash, pathFromHash } from './examples/routes';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -86,6 +87,32 @@ function PageFallback() {
   );
 }
 
+function focusMain(): void {
+  document.getElementById('main-content')?.focus({ preventScroll: true });
+}
+
+function applySectionFromHash(): void {
+  const { section } = parseHash(window.location.hash);
+  if (!section) {
+    window.scrollTo(0, 0);
+    window.requestAnimationFrame(focusMain);
+    return;
+  }
+
+  let attempts = 0;
+  const tryScroll = () => {
+    if (document.getElementById(section)) {
+      scrollToSection(section);
+      return;
+    }
+    attempts += 1;
+    if (attempts < 40) {
+      window.setTimeout(tryScroll, 50);
+    }
+  };
+  tryScroll();
+}
+
 export default function App() {
   const [path, setPath] = useState(readPath);
   const [navOpen, setNavOpen] = useState(false);
@@ -94,12 +121,10 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      setPath(readPath());
+      const nextPath = readPath();
+      setPath(nextPath);
       setNavOpen(false);
-      window.scrollTo(0, 0);
-      window.requestAnimationFrame(() => {
-        document.getElementById('main-content')?.focus({ preventScroll: true });
-      });
+      applySectionFromHash();
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -108,8 +133,15 @@ export default function App() {
   useEffect(() => {
     if (!window.location.hash || window.location.hash === `#${HOME_PATH}`) {
       window.location.replace(`#${GUIDE_PATHS.introduction}`);
+      return;
     }
+    applySectionFromHash();
   }, []);
+
+  // After a route change (including Suspense resolve), honor `?section=`.
+  useEffect(() => {
+    applySectionFromHash();
+  }, [path]);
 
   const navigate = (next: string) => {
     const normalized = next === HOME_PATH ? GUIDE_PATHS.introduction : next;
@@ -118,6 +150,8 @@ export default function App() {
     } else {
       setPath(normalized);
       setNavOpen(false);
+      window.scrollTo(0, 0);
+      focusMain();
     }
   };
 
